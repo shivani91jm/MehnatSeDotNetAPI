@@ -8,14 +8,14 @@ static class CourseEndpoints
     {
         app.MapGet("/api/getlistcourse.php", ListCourses);
         app.MapGet("/api/get_single_course.php", SingleCourse);
-        app.MapPost("/api/course.php", CreateCourse);
-        app.MapPost("/api/update_course.php", UpdateCourse);
-        app.MapPost("/api/delete_course.php", DeleteCourse);
-        app.MapPost("/api/course/get_sections.php", GetSections);
-        app.MapPost("/api/course/create_lecture.php", CreateLecture);
-        app.MapPost("/api/check_enrollment.php", CheckEnrollment);
-        app.MapMethods("/api/course/course_details.php", new[] { "GET", "POST" }, CourseDetails);
-        app.MapMethods("/api/course/my_courselist.php", new[] { "GET", "POST" }, MyCourses);
+        app.MapPost("/api/course.php", CreateCourse).Accepts<CourseForm>("multipart/form-data");
+        app.MapPost("/api/update_course.php", UpdateCourse).Accepts<CourseUpdateForm>("multipart/form-data");
+        app.MapPost("/api/delete_course.php", DeleteCourse).Accepts<IdForm>("application/x-www-form-urlencoded");
+        app.MapPost("/api/course/get_sections.php", GetSections).Accepts<UserCourseBody>("application/json").Accepts<UserCourseBody>("application/x-www-form-urlencoded");
+        app.MapPost("/api/course/create_lecture.php", CreateLecture).Accepts<LectureForm>("multipart/form-data");
+        app.MapPost("/api/check_enrollment.php", CheckEnrollment).Accepts<UserCourseBody>("application/json");
+        app.MapMethods("/api/course/course_details.php", new[] { "GET", "POST" }, CourseDetails).Accepts<UserCourseBody>("application/json");
+        app.MapMethods("/api/course/my_courselist.php", new[] { "GET", "POST" }, MyCourses).Accepts<UserIdBody>("application/json");
     }
 
     private static async Task<IResult> ListCourses()
