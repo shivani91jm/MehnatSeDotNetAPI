@@ -75,7 +75,7 @@ static class AuthEndpoints
 
     private static async Task<IResult> Register(HttpRequest request, IConfiguration config)
     {
-        using var json = await Db.Json(request);
+        using var json = await Db.RequestJson(request);
         var name = Db.S(json.RootElement, "name").Trim();
         var email = Db.S(json.RootElement, "email").Trim().ToLowerInvariant();
         var mobile = Db.S(json.RootElement, "mobile").Trim();
@@ -106,7 +106,7 @@ static class AuthEndpoints
 
     private static async Task<IResult> Login(HttpRequest request, IConfiguration config)
     {
-        using var json = await Db.Json(request);
+        using var json = await Db.RequestJson(request);
         var identifier = Db.S(json.RootElement, "identifier", Db.S(json.RootElement, "login")).Trim();
         var password = Db.S(json.RootElement, "password");
         if (identifier.Length == 0 || password.Length == 0)
