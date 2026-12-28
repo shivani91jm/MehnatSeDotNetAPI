@@ -1,18 +1,4 @@
 
-/// <summary>
-/// Request body for POST /api/login.php.
-/// </summary>
-public sealed class AdminLoginRequest
-{
-    /// <summary>Registered admin email address.</summary>
-    [JsonPropertyName("email")]
-    public string Email { get; set; } = string.Empty;
-
-    /// <summary>Admin account password.</summary>
-    [JsonPropertyName("password")]
-    public string Password { get; set; } = string.Empty;
-}
-
 using Microsoft.Data.SqlClient;
 using System.Data;
 using System.Security.Cryptography;
@@ -30,7 +16,7 @@ static class AuthEndpoints
             .Accepts<AdminLoginForm>("application/x-www-form-urlencoded")
             .Produces(StatusCodes.Status200OK)
             .WithSummary("Admin login")
-            .WithDescription("Send a JSON body containing email and password. The endpoint also continues to accept form-urlencoded and multipart form submissions for legacy clients.");
+            .WithDescription("Send form fields email and password, matching the original PHP endpoint.");
         app.MapPost("/api/auth/userlogout.php", async (HttpContext ctx) =>
         {
             var user = await RequireUser(ctx, config);
