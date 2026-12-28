@@ -24,10 +24,10 @@ static class AuthEndpoints
 {
     public static void Map(WebApplication app, IConfiguration config)
     {
-        app.MapPost("/api/auth/register.php", Register);
-        app.MapPost("/api/auth/userlogin.php", Login);
+        app.MapPost("/api/auth/register.php", Register).Accepts<RegisterBody>("application/json").Accepts<RegisterBody>("application/x-www-form-urlencoded");
+        app.MapPost("/api/auth/userlogin.php", Login).Accepts<UserLoginBody>("application/json").Accepts<UserLoginBody>("application/x-www-form-urlencoded");
         app.MapPost("/api/login.php", AdminLogin)
-            .Accepts<AdminLoginRequest>("application/json")
+            .Accepts<AdminLoginForm>("application/x-www-form-urlencoded")
             .Produces(StatusCodes.Status200OK)
             .WithSummary("Admin login")
             .WithDescription("Send a JSON body containing email and password. The endpoint also continues to accept form-urlencoded and multipart form submissions for legacy clients.");
