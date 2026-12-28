@@ -27,7 +27,7 @@ public sealed class UserIdBody
 {
     [JsonPropertyName("user_id")] public int UserId { get; set; }
 }
-public sealed class CourseForm
+public class CourseForm
 {
     public string Category { get; set; } = "";
     public string Title { get; set; } = "";
@@ -58,7 +58,7 @@ public sealed class ContactBody
     [JsonPropertyName("phone")] public string? Phone { get; set; }
     [JsonPropertyName("message")] public string Message { get; set; } = "";
 }
-public sealed class ServiceForm
+public class ServiceForm
 {
     public string Title { get; set; } = "";
     public string Category { get; set; } = "";
@@ -67,7 +67,7 @@ public sealed class ServiceForm
     public IFormFile? Image { get; set; }
 }
 public sealed class ServiceUpdateForm : ServiceForm { public int Id { get; set; } }
-public sealed class BlogForm
+public class BlogForm
 {
     public string Title { get; set; } = "";
     public string Author { get; set; } = "";
