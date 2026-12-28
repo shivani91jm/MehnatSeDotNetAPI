@@ -50,7 +50,7 @@ public class CourseForm
 }
 public sealed class CourseUpdateForm : CourseForm { [JsonPropertyName("id")]
     public int Id { get; set; } }
-public sealed class IdForm { public int Id { get; set; } }
+public sealed class IdForm { [JsonPropertyName("id")] public int Id { get; set; } }
 public sealed class LectureForm
 {
     [JsonPropertyName("user_id")]
@@ -98,7 +98,7 @@ public class BlogForm
     [JsonPropertyName("banner_image")]
     public IFormFile? Banner_Image { get; set; }
 }
-public sealed class BlogUpdateForm : BlogForm { public int Id { get; set; } }
+public sealed class BlogUpdateForm : BlogForm { [JsonPropertyName("id")] public int Id { get; set; } }
 public sealed class PaymentVerifyBody
 {
     [JsonPropertyName("user_id")] public int UserId { get; set; }
