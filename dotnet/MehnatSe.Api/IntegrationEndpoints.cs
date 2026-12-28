@@ -14,10 +14,10 @@ static class IntegrationEndpoints
         app.MapPost("/api/course/verify_payment.php", (Func<HttpContext, Task<IResult>>)(c => VerifyPayment(c,config,clients))).Accepts<PaymentVerifyBody>("application/json");
         app.MapPost("/api/course/create_bulk_order.php", (Func<HttpContext, Task<IResult>>)(c => CreateBulkOrder(c,config,clients))).Accepts<BulkOrderBody>("application/json");
         app.MapPost("/api/course/bulk_payment_status.php", (Func<HttpContext, Task<IResult>>)(c => VerifyBulk(c,config,clients))).Accepts<BulkVerifyBody>("application/json");
-        app.MapPost("/api/livekit/token.php", (Func<HttpContext, Task<IResult>>)(c => LiveKitToken(c,config))).Accepts<LiveKitTokenBody>("application/json");
+        app.MapPost("/api/livekit/token.php", (Func<HttpContext, Task<IResult>>)(c => LiveKitToken(c,config))).Accepts<LiveKitTokenBody>("application/json").Accepts<LiveKitTokenBody>("application/x-www-form-urlencoded");
         app.MapPost("/api/livekit/generate_egress_token.php", (Func<HttpContext, IResult>)(c => EgressToken(c,config)));
-        app.MapPost("/api/livekit/start_egress.php", (Func<HttpContext, Task<IResult>>)(c => StartEgress(c,config,clients))).Accepts<EgressStartBody>("application/json");
-        app.MapPost("/api/livekit/stop_egress.php", (Func<HttpContext, Task<IResult>>)(c => StopEgress(c,config,clients))).Accepts<EgressStopBody>("application/json");
+        app.MapPost("/api/livekit/start_egress.php", (Func<HttpContext, Task<IResult>>)(c => StartEgress(c,config,clients))).Accepts<EgressStartBody>("application/json").Accepts<EgressStartBody>("application/x-www-form-urlencoded");
+        app.MapPost("/api/livekit/stop_egress.php", (Func<HttpContext, Task<IResult>>)(c => StopEgress(c,config,clients))).Accepts<EgressStopBody>("application/json").Accepts<EgressStopBody>("application/x-www-form-urlencoded");
     }
 
     private static string Required(IConfiguration c,string key,string env)
