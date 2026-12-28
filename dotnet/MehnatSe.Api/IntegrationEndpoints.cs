@@ -24,7 +24,7 @@ static class IntegrationEndpoints
         => Db.Config(c,key,env) is {Length:>0} v ? v : throw new InvalidOperationException($"Server configuration missing: {key}");
     private static decimal Price(object? raw) => decimal.TryParse(Convert.ToString(raw),System.Globalization.NumberStyles.Any,System.Globalization.CultureInfo.InvariantCulture,out var p)?p:0m;
     private static string Basic(string id,string secret)=>Convert.ToBase64String(Encoding.UTF8.GetBytes(id+":"+secret));
-    private static async Task<JsonDocument> Body(HttpRequest r)=>await Db.Json(r);
+    private static async Task<JsonDocument> Body(HttpRequest r)=>await Db.RequestJson(r);
 
     private static async Task<IResult> CreateOrder(HttpContext ctx,IConfiguration cfg,IHttpClientFactory factory)
     {
