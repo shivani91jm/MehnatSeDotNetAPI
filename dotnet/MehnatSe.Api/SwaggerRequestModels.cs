@@ -29,26 +29,42 @@ public sealed class UserIdBody
 }
 public class CourseForm
 {
+    [JsonPropertyName("category")]
     public string Category { get; set; } = "";
+    [JsonPropertyName("title")]
     public string Title { get; set; } = "";
+    [JsonPropertyName("short__description")]
     public string? Short_Description { get; set; }
+    [JsonPropertyName("full__description")]
     public string? Full_Description { get; set; }
+    [JsonPropertyName("teacher__name")]
     public string? Teacher_Name { get; set; }
+    [JsonPropertyName("last__updated")]
     public string? Last_Updated { get; set; }
+    [JsonPropertyName("review__start")]
     public string? Review_Start { get; set; }
+    [JsonPropertyName("price")]
     public string? Price { get; set; }
+    [JsonPropertyName("image")]
     public IFormFile? Image { get; set; }
 }
-public sealed class CourseUpdateForm : CourseForm { public int Id { get; set; } }
+public sealed class CourseUpdateForm : CourseForm { [JsonPropertyName("id")]
+    public int Id { get; set; } }
 public sealed class IdForm { public int Id { get; set; } }
 public sealed class LectureForm
 {
+    [JsonPropertyName("user__id")]
     public int User_Id { get; set; }
+    [JsonPropertyName("course__id")]
     public int Course_Id { get; set; }
+    [JsonPropertyName("section__id")]
     public int Section_Id { get; set; }
     public string Title { get; set; } = "";
+    [JsonPropertyName("description")]
     public string? Description { get; set; }
+    [JsonPropertyName("lecture__type")]
     public string Lecture_Type { get; set; } = "";
+    [JsonPropertyName("thumbnail")]
     public IFormFile? Thumbnail { get; set; }
 }
 public sealed class ContactBody
@@ -70,12 +86,16 @@ public sealed class ServiceUpdateForm : ServiceForm { public int Id { get; set; 
 public class BlogForm
 {
     public string Title { get; set; } = "";
+    [JsonPropertyName("author")]
     public string Author { get; set; } = "";
+    [JsonPropertyName("badge")]
     public string? Badge { get; set; }
     public string? Short_Description { get; set; }
     public string? Full_Description { get; set; }
+    [JsonPropertyName("published__date")]
     public string? Published_Date { get; set; }
     public IFormFile? Image { get; set; }
+    [JsonPropertyName("banner__image")]
     public IFormFile? Banner_Image { get; set; }
 }
 public sealed class BlogUpdateForm : BlogForm { public int Id { get; set; } }
