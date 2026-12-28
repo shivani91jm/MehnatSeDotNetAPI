@@ -1,31 +1,60 @@
 using Microsoft.Data.SqlClient;
+using Microsoft.OpenApi.Models;
 using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
+
 builder.Services.AddCors(options => options.AddPolicy("MehnatSe", policy =>
 {
     var origins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
         ?? ["https://mehnatse.com", "https://www.mehnatse.com"];
     policy.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod();
 }));
+
 builder.Services.AddHttpClient();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Mehnat Se Academy API",
+        Version = "v1",
+        Description = "Mehnat Se Academy .NET 10 API. Existing .php route names are retained for Flutter compatibility."
+    });
+});
+
 builder.Services.ConfigureHttpJsonOptions(o =>
 {
     o.SerializerOptions.PropertyNamingPolicy = null;
     o.SerializerOptions.DictionaryKeyPolicy = null;
 });
+
 var app = builder.Build();
+
 app.UseCors("MehnatSe");
 app.UseDefaultFiles();
 app.UseStaticFiles();
 // The Flutter API base URL includes /api, so keep media paths available under /api/uploads as well.
 app.UseStaticFiles(new StaticFileOptions { RequestPath = "/api" });
 
+// Swagger is enabled for API testing. Set Swagger:Enabled=false in host configuration to disable it.
+if (builder.Configuration.GetValue("Swagger:Enabled", true))
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Mehnat Se Academy API v1");
+        options.RoutePrefix = "swagger";
+        options.DocumentTitle = "Mehnat Se Academy API - Swagger";
+    });
+}
+
 var configured = builder.Configuration.GetConnectionString("MehnatSe");
 if (string.IsNullOrWhiteSpace(configured))
     configured = Environment.GetEnvironmentVariable("ConnectionStrings__MehnatSe");
 if (string.IsNullOrWhiteSpace(configured))
     throw new InvalidOperationException("ConnectionStrings:MehnatSe is not configured.");
+
 Db.ConnectionString = configured;
 Db.Logger = app.Logger;
 
