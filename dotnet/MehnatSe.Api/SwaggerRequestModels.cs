@@ -30,13 +30,13 @@ public sealed class UserIdBody
 public class CourseForm
 {
     [JsonPropertyName("category")]
-    public string Category { get; set; } = "";
+    [JsonPropertyName("category")] public string Category { get; set; } = "";
     [JsonPropertyName("title")]
-    public string Title { get; set; } = "";
+    [JsonPropertyName("title")] public string Title { get; set; } = "";
     [JsonPropertyName("short_description")]
-    public string? Short_Description { get; set; }
+    [JsonPropertyName("short_description")] public string? Short_Description { get; set; }
     [JsonPropertyName("full_description")]
-    public string? Full_Description { get; set; }
+    [JsonPropertyName("full_description")] public string? Full_Description { get; set; }
     [JsonPropertyName("teacher_name")]
     public string? Teacher_Name { get; set; }
     [JsonPropertyName("last_updated")]
@@ -46,7 +46,7 @@ public class CourseForm
     [JsonPropertyName("price")]
     public string? Price { get; set; }
     [JsonPropertyName("image")]
-    public IFormFile? Image { get; set; }
+    [JsonPropertyName("image")] public IFormFile? Image { get; set; }
 }
 public sealed class CourseUpdateForm : CourseForm { [JsonPropertyName("id")]
     public int Id { get; set; } }
@@ -54,16 +54,16 @@ public sealed class IdForm { [JsonPropertyName("id")] public int Id { get; set; 
 public sealed class LectureForm
 {
     [JsonPropertyName("user_id")]
-    public int User_Id { get; set; }
+    [JsonPropertyName("user_id")] public int User_Id { get; set; }
     [JsonPropertyName("course_id")]
-    public int Course_Id { get; set; }
+    [JsonPropertyName("course_id")] public int Course_Id { get; set; }
     [JsonPropertyName("section_id")]
-    public int Section_Id { get; set; }
+    [JsonPropertyName("section_id")] public int Section_Id { get; set; }
     public string Title { get; set; } = "";
     [JsonPropertyName("description")]
     public string? Description { get; set; }
     [JsonPropertyName("lecture_type")]
-    public string Lecture_Type { get; set; } = "";
+    [JsonPropertyName("lecture_type")] public string Lecture_Type { get; set; } = "";
     [JsonPropertyName("thumbnail")]
     public IFormFile? Thumbnail { get; set; }
 }
@@ -93,10 +93,10 @@ public class BlogForm
     public string? Short_Description { get; set; }
     public string? Full_Description { get; set; }
     [JsonPropertyName("published_date")]
-    public string? Published_Date { get; set; }
+    [JsonPropertyName("published_date")] public string? Published_Date { get; set; }
     public IFormFile? Image { get; set; }
     [JsonPropertyName("banner_image")]
-    public IFormFile? Banner_Image { get; set; }
+    [JsonPropertyName("banner_image")] public IFormFile? Banner_Image { get; set; }
 }
 public sealed class BlogUpdateForm : BlogForm { [JsonPropertyName("id")] public int Id { get; set; } }
 public sealed class PaymentVerifyBody
