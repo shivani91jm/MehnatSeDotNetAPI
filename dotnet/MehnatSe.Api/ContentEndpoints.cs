@@ -5,17 +5,17 @@ static class ContentEndpoints
 {
     public static void Map(WebApplication app)
     {
-        app.MapPost("/api/add_contact.php", AddContact);
+        app.MapPost("/api/add_contact.php", AddContact).Accepts<ContactBody>("application/json").Accepts<ContactBody>("application/x-www-form-urlencoded");
         app.MapGet("/api/contact_msg.php", ContactList);
-        app.MapPost("/api/add_services.php", AddService);
-        app.MapMethods("/api/get_services.php", new[]{"GET","POST"}, GetServices);
-        app.MapPost("/api/edit_service.php", EditService);
-        app.MapPost("/api/delete_service.php", DeleteService);
+        app.MapPost("/api/add_services.php", AddService).Accepts<ServiceForm>("multipart/form-data");
+        app.MapMethods("/api/get_services.php", new[]{"GET","POST"}, (HttpRequest request, int? id) => GetServices(request)).Accepts<IdForm>("application/x-www-form-urlencoded");
+        app.MapPost("/api/edit_service.php", EditService).Accepts<ServiceUpdateForm>("multipart/form-data");
+        app.MapPost("/api/delete_service.php", DeleteService).Accepts<IdForm>("application/x-www-form-urlencoded");
         app.MapGet("/api/blogs_list.php", Blogs);
-        app.MapGet("/api/blog_single.php", Blog);
+        app.MapGet("/api/blog_single.php", (HttpRequest request, int? id) => Blog(request));
         app.MapPost("/api/blog_create.php", CreateBlog);
-        app.MapPost("/api/blog_update.php", UpdateBlog);
-        app.MapMethods("/api/blog_delete.php", new[]{"GET","POST"}, DeleteBlog);
+        app.MapPost("/api/blog_update.php", UpdateBlog).Accepts<BlogUpdateForm>("multipart/form-data");
+        app.MapGet("/api/blog_delete.php", (HttpRequest request, int? id) => DeleteBlog(request));
     }
 
     private static async Task<IResult> AddContact(HttpRequest request)
