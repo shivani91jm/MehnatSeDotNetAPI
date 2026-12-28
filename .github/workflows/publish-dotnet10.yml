@@ -1,0 +1,42 @@
+name: Publish .NET 10 API
+# Produces self-contained Linux and Windows deployment ZIPs after a successful Release build.
+
+on:
+  push:
+    branches: [migration/dotnet10]
+    paths: ['dotnet/**', '.github/workflows/publish-dotnet10.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [linux-x64, win-x64]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore
+        run: dotnet restore dotnet/MehnatSe.Api/MehnatSe.Api.csproj
+      - name: Build
+        run: dotnet build dotnet/MehnatSe.Api/MehnatSe.Api.csproj -c Release --no-restore
+      - name: Publish self-contained
+        run: dotnet publish dotnet/MehnatSe.Api/MehnatSe.Api.csproj -c Release -r ${{ matrix.rid }} --self-contained true -o published/${{ matrix.rid }}
+      - name: Zip publish directory
+        run: |
+          cd "published/${{ matrix.rid }}"
+          zip -r "../../published-${{ matrix.rid }}.zip" .
+      - name: Upload publish artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: published-${{ matrix.rid }}
+          path: published-${{ matrix.rid }}.zip
+          if-no-files-found: error
+          retention-days: 30
