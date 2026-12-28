@@ -20,7 +20,7 @@ static class ContentEndpoints
 
     private static async Task<IResult> AddContact(HttpRequest request)
     {
-        using var j=await Db.Json(request);var name=Db.S(j.RootElement,"name");var email=Db.S(j.RootElement,"email");var message=Db.S(j.RootElement,"message");var phone=Db.S(j.RootElement,"phone");
+        using var j=await Db.RequestJson(request);var name=Db.S(j.RootElement,"name");var email=Db.S(j.RootElement,"email");var message=Db.S(j.RootElement,"message");var phone=Db.S(j.RootElement,"phone");
         if(name.Length==0||email.Length==0||message.Length==0)return Results.BadRequest(new{status="error",message="Required fields missing"});
         try{await using var db=await Db.OpenAsync();await using var cmd=new SqlCommand("INSERT dbo.contact_messages(name,email,phone,message) VALUES(@n,@e,@p,@m)",db);Db.Add(cmd,"@n",name);Db.Add(cmd,"@e",email);Db.Add(cmd,"@p",phone);Db.Add(cmd,"@m",message);await cmd.ExecuteNonQueryAsync();return Results.Ok(new{status="success",message="Contact saved successfully"});}
         catch(Exception ex){return Db.Error(Db.Logger!,ex,"Save contact failed");}
