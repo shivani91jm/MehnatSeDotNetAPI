@@ -8,7 +8,7 @@ static class ContentEndpoints
         app.MapPost("/api/add_contact.php", AddContact).Accepts<ContactBody>("application/json").Accepts<ContactBody>("application/x-www-form-urlencoded");
         app.MapGet("/api/contact_msg.php", ContactList);
         app.MapPost("/api/add_services.php", AddService).Accepts<ServiceForm>("multipart/form-data");
-        app.MapMethods("/api/get_services.php", new[]{"GET","POST"}, (HttpRequest request, int? id) => GetServices(request)).Accepts<IdForm>("application/x-www-form-urlencoded");
+        app.MapMethods("/api/get_services.php", new[]{"GET","POST"}, (HttpRequest request, int? id) => GetServices(request));
         app.MapPost("/api/edit_service.php", EditService).Accepts<ServiceUpdateForm>("multipart/form-data");
         app.MapPost("/api/delete_service.php", DeleteService).Accepts<IdForm>("application/x-www-form-urlencoded");
         app.MapGet("/api/blogs_list.php", Blogs);
