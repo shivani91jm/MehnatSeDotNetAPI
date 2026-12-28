@@ -3,7 +3,7 @@ name: Publish .NET 10 API
 
 on:
   push:
-    branches: [migration/dotnet10]
+    branches: [main]
     paths: ['dotnet/**', '.github/workflows/publish-dotnet10.yml']
   workflow_dispatch:
 
