@@ -68,7 +68,7 @@ static class CourseEndpoints
     }
     private static async Task<IResult> GetSections(HttpRequest request)
     {
-        using var j=await Db.Json(request);var user=Db.I(j.RootElement,"user_id");var course=Db.I(j.RootElement,"course_id");
+        using var j=await Db.RequestJson(request);var user=Db.I(j.RootElement,"user_id");var course=Db.I(j.RootElement,"course_id");
         if(user<=0||course<=0)return Results.BadRequest(new{success=false,message="user_id and course_id required"});
         try{await using var db=await Db.OpenAsync();await using var teacher=new SqlCommand("SELECT TOP 1 id FROM dbo.userregister WHERE id=@u AND user_type=N'teacher' AND status=1",db);Db.Add(teacher,"@u",user);
             if(await teacher.ExecuteScalarAsync() is null)return Results.Json(new{success=false,message="Active teacher account required"},statusCode:403);
@@ -108,7 +108,7 @@ static class CourseEndpoints
     }
     private static async Task<IResult> CourseDetails(HttpRequest request)
     {
-        using var j=await Db.Json(request);var uid=Db.I(j.RootElement,"user_id",int.TryParse(request.Query["user_id"],out var u)?u:0);var cid=Db.I(j.RootElement,"course_id",int.TryParse(request.Query["course_id"],out var c)?c:0);
+        using var j=await Db.RequestJson(request);var uid=Db.I(j.RootElement,"user_id",int.TryParse(request.Query["user_id"],out var u)?u:0);var cid=Db.I(j.RootElement,"course_id",int.TryParse(request.Query["course_id"],out var c)?c:0);
         if(uid<=0||cid<=0)return Results.BadRequest(new{success=false,message="user_id and course_id are required"});
         try{await using var db=await Db.OpenAsync();await using var ccmd=new SqlCommand("SELECT id,title,full_description,image,price,status FROM dbo.courses WHERE id=@id",db);Db.Add(ccmd,"@id",cid);var course=await Db.Row(ccmd);if(course is null)return Results.NotFound(new{success=false,message="Course not found"});
             await using var ecmd=new SqlCommand("SELECT TOP 1 id,purchase_status,purchased_at,start_at,expires_at FROM dbo.course_enrollments WHERE user_id=@u AND course_id=@c ORDER BY id DESC",db);Db.Add(ecmd,"@u",uid);Db.Add(ecmd,"@c",cid);var enr=await Db.Row(ecmd);
@@ -133,7 +133,7 @@ static class CourseEndpoints
     }
     private static async Task<IResult> MyCourses(HttpRequest request)
     {
-        using var j=await Db.Json(request);var uid=Db.I(j.RootElement,"user_id",int.TryParse(request.Query["user_id"],out var u)?u:0);if(uid<=0)return Results.BadRequest(new{success=false,message="user_id is required"});
+        using var j=await Db.RequestJson(request);var uid=Db.I(j.RootElement,"user_id",int.TryParse(request.Query["user_id"],out var u)?u:0);if(uid<=0)return Results.BadRequest(new{success=false,message="user_id is required"});
         try{await using var db=await Db.OpenAsync();await using var cmd=new SqlCommand(@"SELECT ce.id enrollment_id,ce.user_id,ce.course_id,ce.purchase_status,ce.purchased_at,ce.start_at,ce.expires_at,c.title,c.full_description,c.image,c.price,c.status
             FROM dbo.course_enrollments ce INNER JOIN dbo.courses c ON c.id=ce.course_id WHERE ce.user_id=@u AND ce.purchase_status=N'paid' ORDER BY ce.id DESC",db);Db.Add(cmd,"@u",uid);var courses=new List<object>();
             foreach(var row in await Db.Rows(cmd)){
