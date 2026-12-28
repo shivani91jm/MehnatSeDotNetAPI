@@ -79,7 +79,31 @@ static class AuthEndpoints
             var row = await Db.Row(cmd);
             if (row is null) return Results.Ok(new { status = false, message = "User not found", data = Array.Empty<object>() });
             var stored = Convert.ToString(row["password"]) ?? "";
-            var valid = stored.StartsWith("$2", StringComparison.Ordinal) && BCrypt.Net.BCrypt.Verify(password, stored);
+            var isBcryptHash = stored.StartsWith("$2", StringComparison.Ordinal);
+            var valid = false;
+
+            if (isBcryptHash)
+            {
+                try { valid = BCrypt.Net.BCrypt.Verify(password, stored); }
+                catch (BCrypt.Net.SaltParseException) { valid = false; }
+            }
+            else
+            {
+                // One-time compatibility path for existing legacy plaintext passwords.
+                // On a successful login, immediately replace the plaintext value with a BCrypt hash.
+                valid = string.Equals(password, stored, StringComparison.Ordinal);
+                if (valid)
+                {
+                    var hash = BCrypt.Net.BCrypt.HashPassword(password);
+                    await using var migrate = new SqlCommand(
+                        "UPDATE dbo.login SET password=@password WHERE id=@id AND password=@oldPassword", db);
+                    Db.Add(migrate, "@password", hash);
+                    Db.Add(migrate, "@id", row["id"]);
+                    Db.Add(migrate, "@oldPassword", stored);
+                    await migrate.ExecuteNonQueryAsync();
+                }
+            }
+
             if (!valid) return Results.Ok(new { status = false, message = "Invalid password", data = Array.Empty<object>() });
             return Results.Ok(new { status = true, message = "Login successful", data = new { id = row["id"], email = row["email"] } });
         }
