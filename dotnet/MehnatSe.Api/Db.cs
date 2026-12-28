@@ -45,6 +45,16 @@ static class Db
         try { return await JsonDocument.ParseAsync(request.Body); }
         catch { return JsonDocument.Parse("{}"); }
     }
+    public static async Task<JsonDocument> RequestJson(HttpRequest request)
+    {
+        if (request.HasFormContentType)
+        {
+            var form = await request.ReadFormAsync();
+            var values = form.ToDictionary(x => x.Key, x => (object?)x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+            return JsonDocument.Parse(JsonSerializer.Serialize(values));
+        }
+        return await Json(request);
+    }
     public static string S(JsonElement e, string name, string fallback = "")
         => e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) ? v.ToString() : fallback;
     public static int I(JsonElement e, string name, int fallback = 0)
