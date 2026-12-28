@@ -1,3 +1,16 @@
+
+/// <summary>
+/// Request body for POST /api/login.php.
+/// </summary>
+public sealed class AdminLoginRequest
+{
+    /// <summary>Registered admin email address.</summary>
+    public string Email { get; set; } = string.Empty;
+
+    /// <summary>Admin account password.</summary>
+    public string Password { get; set; } = string.Empty;
+}
+
 using Microsoft.Data.SqlClient;
 using System.Data;
 using System.Security.Cryptography;
@@ -10,7 +23,11 @@ static class AuthEndpoints
     {
         app.MapPost("/api/auth/register.php", Register);
         app.MapPost("/api/auth/userlogin.php", Login);
-        app.MapPost("/api/login.php", AdminLogin);
+        app.MapPost("/api/login.php", AdminLogin)
+            .Accepts<AdminLoginRequest>("application/json")
+            .Produces(StatusCodes.Status200OK)
+            .WithSummary("Admin login")
+            .WithDescription("Send a JSON body containing email and password. The endpoint also continues to accept form-urlencoded and multipart form submissions for legacy clients.");
         app.MapPost("/api/auth/userlogout.php", async (HttpContext ctx) =>
         {
             var user = await RequireUser(ctx, config);
