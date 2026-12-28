@@ -5,9 +5,11 @@
 public sealed class AdminLoginRequest
 {
     /// <summary>Registered admin email address.</summary>
+    [JsonPropertyName("email")]
     public string Email { get; set; } = string.Empty;
 
     /// <summary>Admin account password.</summary>
+    [JsonPropertyName("password")]
     public string Password { get; set; } = string.Empty;
 }
 
@@ -16,6 +18,7 @@ using System.Data;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 static class AuthEndpoints
 {
