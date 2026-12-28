@@ -65,30 +65,7 @@ static class AuthEndpoints
             var row = await Db.Row(cmd);
             if (row is null) return Results.Ok(new { status = false, message = "User not found", data = Array.Empty<object>() });
             var stored = Convert.ToString(row["password"]) ?? "";
-            var isBcryptHash = stored.StartsWith("$2", StringComparison.Ordinal);
-            var valid = false;
-
-            if (isBcryptHash)
-            {
-                try { valid = BCrypt.Net.BCrypt.Verify(password, stored); }
-                catch (BCrypt.Net.SaltParseException) { valid = false; }
-            }
-            else
-            {
-                // One-time compatibility path for existing legacy plaintext passwords.
-                // On a successful login, immediately replace the plaintext value with a BCrypt hash.
-                valid = string.Equals(password, stored, StringComparison.Ordinal);
-                if (valid)
-                {
-                    var hash = BCrypt.Net.BCrypt.HashPassword(password);
-                    await using var migrate = new SqlCommand(
-                        "UPDATE dbo.login SET password=@password WHERE id=@id AND password=@oldPassword", db);
-                    Db.Add(migrate, "@password", hash);
-                    Db.Add(migrate, "@id", row["id"]);
-                    Db.Add(migrate, "@oldPassword", stored);
-                    await migrate.ExecuteNonQueryAsync();
-                }
-            }
+            var valid = string.Equals(password, stored, StringComparison.Ordinal);
 
             if (!valid) return Results.Ok(new { status = false, message = "Invalid password", data = Array.Empty<object>() });
             return Results.Ok(new { status = true, message = "Login successful", data = new { id = row["id"], email = row["email"] } });
@@ -115,10 +92,10 @@ static class AuthEndpoints
                 if (await check.ExecuteScalarAsync() is not null)
                     return Results.Conflict(new { success = false, message = "Email or mobile already registered" });
             }
-            var hash = BCrypt.Net.BCrypt.HashPassword(password);
+            var storedPassword = password;
             await using var insert = new SqlCommand(@"INSERT INTO dbo.userregister(name,email,mobile,password,status,session_version,user_type,created_at,updated_at)
                 OUTPUT INSERTED.id VALUES(@name,@email,@mobile,@password,1,1,N'student',SYSUTCDATETIME(),SYSUTCDATETIME())", db);
-            Db.Add(insert, "@name", name); Db.Add(insert, "@email", email); Db.Add(insert, "@mobile", mobile); Db.Add(insert, "@password", hash);
+            Db.Add(insert, "@name", name); Db.Add(insert, "@email", email); Db.Add(insert, "@mobile", mobile); Db.Add(insert, "@password", storedPassword);
             var id = Convert.ToInt32(await insert.ExecuteScalarAsync());
             var token = CreateToken(id, "student", 1, config);
             return Results.Json(new { success = true, message = "Registration successful", token,
@@ -143,8 +120,8 @@ static class AuthEndpoints
             var row = await Db.Row(cmd);
             if (row is null) return Results.Json(new { success = false, message = "Invalid email/mobile or password" }, statusCode: 401);
             if (Convert.ToInt32(row["status"]) != 1) return Results.Json(new { success = false, message = "Your account is inactive" }, statusCode: 403);
-            var hash = Convert.ToString(row["password"]) ?? "";
-            if (!BCrypt.Net.BCrypt.Verify(password, hash))
+            var storedPassword = Convert.ToString(row["password"]) ?? "";
+            if (!string.Equals(password, storedPassword, StringComparison.Ordinal))
                 return Results.Json(new { success = false, message = "Invalid email/mobile or password" }, statusCode: 401);
             var role = Convert.ToString(row["user_type"]) ?? "student";
             if (role is not ("student" or "teacher")) return Results.Json(new { success = false, message = "Invalid user role" }, statusCode: 403);
