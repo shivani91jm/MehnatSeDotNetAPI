@@ -12,7 +12,7 @@ static class ContentEndpoints
         app.MapPost("/api/edit_service.php", EditService).Accepts<ServiceUpdateForm>("multipart/form-data");
         app.MapPost("/api/delete_service.php", DeleteService).Accepts<IdForm>("application/x-www-form-urlencoded");
         app.MapGet("/api/blogs_list.php", Blogs);
-        app.MapGet("/api/blog_single.php", (HttpRequest request, int? id) => Blog(request));
+        app.MapGet("/api/blog_single.php", Blog);
         app.MapPost("/api/blog_create.php", CreateBlog);
         app.MapPost("/api/blog_update.php", UpdateBlog).Accepts<BlogUpdateForm>("multipart/form-data");
         app.MapGet("/api/blog_delete.php", (HttpRequest request, int? id) => DeleteBlog(request));
