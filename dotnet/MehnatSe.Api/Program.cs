@@ -1,5 +1,5 @@
 using Microsoft.Data.SqlClient;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -34,16 +34,14 @@ var app = builder.Build();
 app.UseCors("MehnatSe");
 app.UseDefaultFiles();
 app.UseStaticFiles();
-// The Flutter API base URL includes /api, so keep media paths available under /api/uploads as well.
 app.UseStaticFiles(new StaticFileOptions { RequestPath = "/api" });
 
-// Swagger is enabled for API testing. Set Swagger:Enabled=false in host configuration to disable it.
 if (builder.Configuration.GetValue("Swagger:Enabled", true))
 {
     app.UseSwagger();
     app.UseSwaggerUI(options =>
     {
-        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Mehnat Se Academy API v1");
+        options.SwaggerEndpoint("./v1/swagger.json", "Mehnat Se Academy API v1");
         options.RoutePrefix = "swagger";
         options.DocumentTitle = "Mehnat Se Academy API - Swagger";
     });
